@@ -136,6 +136,34 @@ RSpec.describe RubyLLM::Browser::Rails::OperationJob do
       expect(rails_store.fetch(operation.id).state).to eq(:reserved)
     end
 
+    it "attaches a duplicate delivery that read the row before the first claim" do
+      reserve!(operation)
+      stale = rails_store.fetch(operation.id)
+      duplicate = nil
+      on_start = lambda do |_live|
+        reads = 0
+        allow(rails_store).to receive(:fetch).and_wrap_original do |original, id|
+          (reads += 1) == 1 ? stale : original.call(id)
+        end
+        duplicate = begin
+          perform(operation)
+        rescue RubyLLM::Browser::Error => e
+          e
+        end
+        allow(rails_store).to receive(:fetch).and_call_original
+      end
+      install_factory(backend: BrowserSpecSupport::CancellingBackend.new(on_start: on_start))
+      delivered = []
+      RubyLLM::Browser::Rails.result_delivery = ->(operation:, result:) { delivered << result }
+
+      result = perform(operation)
+
+      expect(duplicate).to eq(:attached)
+      expect(result).to include(status: "ok")
+      expect(delivered.map(&:status)).to eq([ :ok ])
+      expect(rails_store.fetch(operation.id).state).to eq(:closed)
+    end
+
     it "reports :cancelled and still cleans up when the host cancels mid-session" do
       reserve!(operation)
       cancel = lambda do |live|

@@ -8,10 +8,11 @@ module RubyLLM
       # The job is deliberately *not* a scheduler: it never reserves a second operation
       # and never retries an effectful call. The host reserves (or attaches to) a durable
       # operation with {.enqueue} and this job attaches to that exact row. On delivery it
-      # leases the row (bumping its fence), refuses the wrong actor or an already-terminal
-      # operation, and runs the read-only operation through the {Engine}. A duplicated or
-      # resumed delivery finds a non-`:reserved` row and returns without a remote call; a
-      # worker that lost the lease is refused as stale.
+      # refuses the wrong actor or an already-terminal operation, then runs the read-only
+      # operation through the {Engine}, which claims the row atomically (reserved to
+      # starting) with the fence this job read. A duplicated or resumed delivery finds, or
+      # loses the claim to, a non-`:reserved` row and returns `:attached` without a remote
+      # call; a worker fenced by cancellation or the reaper is refused as stale.
       #
       # The context (backend, source policy, stores, budget, consent) is host-supplied and
       # cannot be serialized, so the job builds it from a configured factory:
@@ -84,11 +85,8 @@ module RubyLLM
           return :terminal if operation.terminal?
           return :attached unless operation.state == :reserved
 
-          leased = store.lease(operation_id, actor_id: actor_id, run_id: run_id, now: now)
-          return :cancelled if leased.state == :cancelled
-
-          result = run(kind, leased, url: url, instruction: instruction, schema: schema,
-                                     max_bytes: max_bytes)
+          result = run(kind, operation, url: url, instruction: instruction, schema: schema,
+                                        max_bytes: max_bytes)
 
           # Keep unknown action/start results, even when cleanup later closes a session.
           completed = store.fetch!(operation_id)
@@ -96,15 +94,16 @@ module RubyLLM
           return :cancelled if final == :cancelled
           # Cancellation can still await cleanup. A reaper or newer worker can also
           # fence this job while the browser call is in flight.
-          return :fenced_out unless completed.cancel_requested? || completed.fence == leased.fence
+          return :fenced_out unless completed.cancel_requested? || completed.fence == operation.fence
 
           deliver(completed, result) unless completed.cancel_requested?
 
           result.ok? ? (final || result.to_h) : result.to_h
         rescue InvalidInput => e
-          raise unless fenced?(e)
+          return :fenced_out if fenced?(e)
+          return :attached if claimed_elsewhere?(operation)
 
-          :fenced_out
+          raise
         end
 
         private
@@ -157,6 +156,15 @@ module RubyLLM
           raise NotAuthorized, "operation #{operation.id} belongs to a different actor or run"
         end
 
+        # The engine raises before dispatch when another delivery claimed the row
+        # between this job's read and its own claim. That delivery owns the session.
+        def claimed_elsewhere?(read)
+          return false unless read&.state == :reserved
+
+          current = store.fetch(read.id)
+          !current.nil? && current.state != :reserved && current.fence == read.fence
+        end
+
         def fenced?(error)
           error.message.include?("stale") || error.message.include?("fenced") ||
             error.message.include?("cancelled")
@@ -164,10 +172,6 @@ module RubyLLM
 
         def store
           self.class.operation_store || RubyLLM::Browser::Rails.operation_store
-        end
-
-        def now
-          RubyLLM::Browser::Rails.clock.call
         end
       end
     end

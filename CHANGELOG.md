@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A duplicate `Rails::OperationJob` delivery that read a reserved row before the
+  first delivery claimed it no longer bumps the fence. It now returns `:attached`
+  instead of raising, and the first delivery keeps its lease and delivers its result.
+
 ## [0.4.4] - 2026-10-21
 
 ### Added
