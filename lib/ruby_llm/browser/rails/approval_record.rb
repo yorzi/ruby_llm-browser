@@ -5,9 +5,9 @@ module RubyLLM
     module Rails
       # Durable row for a host-issued single-use {RubyLLM::Browser::Approval}.
       #
-      # Only {ActiveRecordApprovalStore#consume_once} mutates a consumed approval, and it
-      # does so inside a row-locked transaction so two workers cannot both consume the
-      # same grant.
+      # Only {ActiveRecordApprovalStore#consume_once} marks an approval consumed, with a
+      # conditional update on the unconsumed, unrevoked, unexpired row, so two workers
+      # cannot both consume the same grant.
       class ApprovalRecord < ActiveRecord::Base
         self.table_name = "ruby_llm_browser_approvals"
 

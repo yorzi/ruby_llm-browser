@@ -39,25 +39,25 @@ module RubyLLM
                          operation_id: nil, session_id: nil)
           record = @record_class.find_by(id: id)
           raise ApprovalRequired, "no approval was issued" unless record
-            approval = record.to_approval
-            raise ApprovalStale, "approval #{id} was already consumed" if approval.consumed?
-            raise ApprovalStale, "approval #{id} was revoked" if approval.revoked?
-            raise ApprovalStale, "approval #{id} has expired" if approval.expired?(now)
+          approval = record.to_approval
+          raise ApprovalStale, "approval #{id} was already consumed" if approval.consumed?
+          raise ApprovalStale, "approval #{id} was revoked" if approval.revoked?
+          raise ApprovalStale, "approval #{id} has expired" if approval.expired?(now)
 
-            unless approval.binding_matches?(
-              actor_id: actor_id, run_id: run_id, url: url, action_digest: action_digest,
-              page_revision: page_revision, operation_id: operation_id, session_id: session_id
-            )
-              raise ApprovalStale, "approval #{id} does not authorize this actor, URL, page or action"
-            end
+          unless approval.binding_matches?(
+            actor_id: actor_id, run_id: run_id, url: url, action_digest: action_digest,
+            page_revision: page_revision, operation_id: operation_id, session_id: session_id
+          )
+            raise ApprovalStale, "approval #{id} does not authorize this actor, URL, page or action"
+          end
 
-            consumed = approval.consume!(now: now)
-            changed = @record_class.where(id: id, consumed_at: nil, revoked: false)
-                                   .where("expires_at > ?", now)
-                                   .update_all(consumed_at: now, updated_at: now)
-            raise ApprovalStale, "approval is no longer active" unless changed == 1
+          consumed = approval.consume!(now: now)
+          changed = @record_class.where(id: id, consumed_at: nil, revoked: false)
+                                 .where("expires_at > ?", now)
+                                 .update_all(consumed_at: now, updated_at: now)
+          raise ApprovalStale, "approval is no longer active" unless changed == 1
 
-            consumed
+          consumed
         end
 
         def revoke(id)
