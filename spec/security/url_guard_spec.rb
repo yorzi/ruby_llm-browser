@@ -84,6 +84,37 @@ RSpec.describe RubyLLM::Browser::UrlGuard do
       end
     end
 
+    it "denies zero-padded and out-of-range dotted-quad hosts" do
+      %w[010.0.0.1 8.8.8.08 999.1.1.1 docs.123 docs.0x10].each do |host|
+        expect { described_class.new(allowed_hosts: [ host ], resolver: resolver).authorize!("http://#{host}/") }
+          .to raise_error(RubyLLM::Browser::InvalidInput, /ambiguous/), "expected #{host} to be ambiguous"
+      end
+    end
+
+    it "accepts hostnames whose last label is not a number" do
+      hosts = %w[123.de a1.be cafe1.de 0x1.example]
+      public_resolver = BrowserSpecSupport::FakeResolver.new(hosts.to_h { |host| [ host, [ "93.184.216.34" ] ] })
+
+      hosts.each do |host|
+        expect(described_class.new(allowed_hosts: [ host ], resolver: public_resolver).authorize!("https://#{host}/").host)
+          .to eq(host)
+      end
+    end
+
+    it "skips hostname resolution when verify_dns is false" do
+      unreachable = BrowserSpecSupport::FakeResolver.new
+
+      uri = described_class.new(allowed_hosts: [ "docs.example.com" ], resolver: unreachable,
+                                verify_dns: false).authorize!("https://docs.example.com/")
+
+      expect(uri.to_s).to eq("https://docs.example.com/")
+    end
+
+    it "rejects a non-boolean verify_dns" do
+      expect { described_class.new(allowed_hosts: [ "example.com" ], verify_dns: "false") }
+        .to raise_error(RubyLLM::Browser::InvalidInput, /verify_dns/)
+    end
+
     it "denies internationalized hosts" do
       expect { guard.authorize!("https://exämple.com/") }
         .to raise_error(RubyLLM::Browser::InvalidInput, /internationalized|valid URI/)

@@ -11,6 +11,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A duplicate `Rails::OperationJob` delivery that read a reserved row before the
   first delivery claimed it no longer bumps the fence. It now returns `:attached`
   instead of raising, and the first delivery keeps its lease and delivers its result.
+- `UrlGuard` follows the WHATWG URL rule for numeric hosts. Hostnames such as `123.de`
+  or `a1.be` are no longer rejected as ambiguous IP literals, and zero-padded or
+  out-of-range dotted quads such as `010.0.0.1` are now rejected.
+- `Policy.new(verify_dns: false)` now skips hostname resolution as documented. It was
+  previously ignored. Non-boolean values raise `InvalidInput`.
 
 ## [0.4.4] - 2026-10-21
 

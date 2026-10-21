@@ -41,6 +41,15 @@ DNS verification is enabled. Public address checks reject loopback, private, lin
 multicast, documentation, and cloud metadata ranges. A wildcard such as
 `*.example.com` matches subdomains and does not allow the bare `example.com` host.
 
+A host whose last label is a number is an IPv4 address to a browser. Write it as
+canonical dotted decimal, such as `93.184.216.34`. Integer, hex, octal, zero-padded,
+and short forms such as `127.1` return `INVALID_INPUT`. Names such as `123.de` are
+ordinary hostnames.
+
+`verify_dns: false` skips hostname resolution. IP literals are still range-checked.
+Use it only when the browser-side egress control enforces address restrictions at
+connection time, because the gem then has no view of what a hostname resolves to.
+
 ## Keep Host and Browser Policy Aligned
 
 The host allowlist checks the requested destination before navigation. It cannot

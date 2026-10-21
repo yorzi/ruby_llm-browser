@@ -73,7 +73,8 @@ not a resume or retry API for active, unknown, or closed operations.
 
 `Policy.new(allowed_hosts: [...])` accepts exact hosts and `*.example.com` subdomains.
 A wildcard does not allow the bare domain. Defaults are HTTP/HTTPS and ports 80/443.
-Keep `verify_dns: true`; `resolver:` is injectable for offline fixtures.
+Keep `verify_dns: true` unless browser-side egress enforces connection-time address
+checks; `false` skips hostname resolution. `resolver:` is injectable for offline fixtures.
 
 Other options are `allowed_schemes`, `allowed_ports`, `max_result_bytes` (65,536),
 `max_schema_depth` (8), `max_schema_properties` (64 root properties), and

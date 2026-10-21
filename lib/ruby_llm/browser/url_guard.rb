@@ -54,24 +54,26 @@ module RubyLLM
 
       RESERVED_RANGES = (RESERVED_V4 + RESERVED_V6).map { |range| IPAddr.new(range) }.freeze
 
-      # Hosts made only of digits (or IPv4-integer forms such as 0x7f, 0177) are
-      # ambiguous IP encodings, not hostnames.
-      NUMERIC_HOST = /\A(?:0[xX][0-9a-fA-F]+|\d+)\z/
-      HEXY_HOST = /\A(?=[0-9a-fxX.]*\d)[0-9a-fxX.]+\z/
-      CANONICAL_V4 = /\A\d{1,3}(?:\.\d{1,3}){3}\z/
+      # Browsers parse a host whose last label is a decimal or 0x number as IPv4
+      # (WHATWG URL "ends in a number"). Only canonical dotted-decimal is unambiguous;
+      # integer, octal, hex, zero-padded and short forms such as 127.1 are refused.
+      ENDS_IN_NUMBER = /(?:\A|\.)(?:\d+|0x[0-9a-f]*)\z/
+      CANONICAL_V4 = /\A(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\z/
       ALLOWLIST_ENTRY = /\A(?:\*\.)?[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\z/
 
       attr_reader :allowed_hosts, :allowed_schemes, :allowed_ports, :resolver
 
       # @param allowed_hosts [Array<String>] exact hosts or `*.example.com` patterns
-      # @param verify_dns [Boolean] resolve hostnames and reject private answers
+      # @param verify_dns [Boolean] resolve hostnames and reject private answers. When
+      #   false, only IP literals are range-checked and the browser-side egress control
+      #   must enforce address restrictions at connection time.
       # @param resolver [Object] a Resolv-like object responding to `getaddresses`
       def initialize(allowed_hosts:, allowed_schemes: DEFAULT_SCHEMES, allowed_ports: DEFAULT_PORTS,
                      verify_dns: true, resolver: nil)
         @allowed_hosts = Immutable.copy(normalize_allowlist!(allowed_hosts))
         @allowed_schemes = Immutable.copy(normalize_schemes!(allowed_schemes))
         @allowed_ports = Immutable.copy(normalize_ports!(allowed_ports))
-        @verify_dns = verify_dns
+        @verify_dns = boolean!(verify_dns, :verify_dns)
         @resolver = resolver || Resolv
         freeze
       end
@@ -157,10 +159,9 @@ module RubyLLM
       end
 
       def ambiguous_ip?(host)
-        return true if host.match?(NUMERIC_HOST)
-        return !host.match?(CANONICAL_V4) if host.match?(HEXY_HOST)
+        return false if host.include?(":") # IPv6 literal, checked by IPAddr
 
-        false
+        host.match?(ENDS_IN_NUMBER) && !host.match?(CANONICAL_V4)
       end
 
       def host_matches?(pattern, host)
@@ -184,6 +185,7 @@ module RubyLLM
 
       def addresses_for(host)
         return [ host ] if ip_literal?(host)
+        return [] unless verify_dns?
 
         resolved = resolver.getaddresses(host)
         raise NotAuthorized, "host #{host.inspect} did not resolve" if resolved.empty?
@@ -210,6 +212,12 @@ module RubyLLM
         normalized.freeze
       rescue URI::InvalidURIError
         raise InvalidInput, "url is not a valid URI", cause: nil
+      end
+
+      def boolean!(value, name)
+        raise InvalidInput, "#{name} must be true or false" unless [ true, false ].include?(value)
+
+        value
       end
 
       def normalize_allowlist!(hosts)
