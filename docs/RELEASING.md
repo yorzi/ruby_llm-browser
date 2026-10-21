@@ -133,6 +133,12 @@ git tag -a v{{ site.version }} -m "Release {{ site.version }}"
 git push origin v{{ site.version }}
 ```
 
+Write a release candidate in RubyGems form, such as `1.0.0.rc.1` and tag
+`v1.0.0.rc.1`. A hyphenated `1.0.0-rc.1` becomes `1.0.0.pre.rc.1` in RubyGems. The
+workflow marks a version containing a letter as a GitHub prerelease. The docs builder
+publishes only `vX.Y.Z` tags as stable, so a candidate's guides appear under `/next/`
+while the stable site keeps the last final release.
+
 The `Release Gem` workflow rejects a tag that does not match both the gem and docs
 versions, or has no matching changelog section. It runs the suite, dependency audit and
 isolated package verification before RubyGems publishing through OIDC trusted publishing.

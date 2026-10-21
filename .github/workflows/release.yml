@@ -111,8 +111,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
+          # RubyGems prerelease versions contain a letter, such as 1.0.0.rc.1.
+          prerelease=()
+          if [[ "$version" =~ [a-zA-Z] ]]; then prerelease=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag \
+            "${prerelease[@]}" \
             --title "ruby_llm-browser $GITHUB_REF_NAME" \
             --notes-file release-notes.md \
             "pkg/ruby_llm-browser-${version}.gem" \
