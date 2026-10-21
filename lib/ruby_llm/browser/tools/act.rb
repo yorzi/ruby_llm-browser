@@ -9,10 +9,11 @@ module RubyLLM
     #
     # `Act` is opt-in and must never be registered by default. Two gates protect it:
     #
-    # 1. RubyLLM's `requires_approval` pauses the tool call, and this class's
-    #    *instance* approval resolver reads the host {ApprovalStore} — a side-effect-free
-    #    read, because RubyLLM may call the resolver several times. A bare `Chat#approve`
-    #    records no host approval and therefore dispatches nothing.
+    # 1. RubyLLM's `requires_approval` consults this class's *instance* approval
+    #    resolver, which reads the host {ApprovalStore} — a side-effect-free read,
+    #    because RubyLLM may call the resolver several times. It returns true only for
+    #    an active approval for this actor and run; otherwise RubyLLM denies the call.
+    #    The resolver replaces `Chat#approve`, so a bare chat approval dispatches nothing.
     # 2. Immediately before dispatch, the {Engine} re-normalizes the action against
     #    policy and atomically consumes the approval exactly once, bound to this actor,
     #    run, URL, page revision and exact action digest. A replayed, expired, revoked,
@@ -79,7 +80,7 @@ module RubyLLM
         store = context.approval_store
         return false unless store
 
-        approval = store.fetch(arguments["approval_id"].to_s)
+        approval = store.fetch((arguments["approval_id"] || arguments[:approval_id]).to_s)
         return false unless approval
         return false unless approval.active?(context.now)
         return false unless approval.actor_id == context.actor_id && approval.run_id == context.run_id

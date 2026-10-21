@@ -41,6 +41,13 @@ RSpec.describe RubyLLM::Browser::Act do
       expect(approval_store.fetch(approval.id)).not_to be_consumed
     end
 
+    it "reads a symbol-keyed approval id" do
+      approval = build_approval(approval_store, context: context, url: url, action: action)
+      call = RubyLLM::ToolCall.new(id: "call-1", name: "browser_act", arguments: { approval_id: approval.id })
+
+      expect(tool.approval_resolver.call(call)).to be(true)
+    end
+
     it "denies when no matching host approval exists" do
       expect(tool.approval_resolver.call(tool_call("apr-missing"))).to be(false)
     end

@@ -19,6 +19,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Redactor.url` now removes userinfo; `URI#userinfo = nil` had silently kept it. It
   also keeps non-secret query parameters exactly as encoded, so `final_url` matches the
   page that was read, and it redacts secret-named values after `;` separators.
+- The `Act` approval resolver accepts symbol-keyed tool call arguments. A host-built
+  `RubyLLM::ToolCall` with `approval_id:` was previously denied.
 
 ## [0.4.4] - 2026-10-21
 
