@@ -17,11 +17,11 @@ After reading this guide, you will know:
 
 ## Compatibility evidence
 
-The source repository's `docs/evidence/V0_4_4_VALIDATION.md` records local 0.4.4 checks.
-`docs/evidence/V0_4_4_RELEASE.md` records remote CI, public artifact verification,
-clean installation, and actual hosted documentation checks.
-The 0.4.4 release ships offline executable hardening and development fixtures;
-live-deployment qualification remains incomplete. Historical 0.3.0 checks remain in
+The source repository's `docs/evidence/V1_0_0_RC_1_VALIDATION.md` records local
+1.0.0.rc.1 checks. The candidate freezes the offline API; live-deployment
+qualification remains incomplete. `docs/evidence/V0_4_4_VALIDATION.md` and
+`docs/evidence/V0_4_4_RELEASE.md` record the 0.4.4 local checks, remote CI, public
+artifact verification, clean installation, and hosted documentation checks. Historical 0.3.0 checks remain in
 `docs/evidence/V0_3_VALIDATION.md`.
 `docs/evidence/V0_3_RELEASE.md` records the exact remote CI, published artifact and
 hosted documentation results. The earlier audit below is historical evidence.

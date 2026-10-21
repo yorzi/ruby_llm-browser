@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0.rc.1] - 2026-10-21
+
+### Changed
+
+- Freeze the public API for the 1.0 series: tool constructors and the tool factory,
+  result fields, statuses, error codes, backend and store contracts, and the Rails
+  schema, job, reaper, and result delivery hooks. `StagehandBackend` and `Act` remain
+  experimental. Live support and the pilot workflows remain open before 1.0.0.
+
 ### Fixed
 
 - A duplicate `Rails::OperationJob` delivery that read a reserved row before the

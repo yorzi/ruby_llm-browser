@@ -1,8 +1,7 @@
 ---
 layout: default
 title: What's New in 0.4
-redirect_from:
-  - /whats-new/
+parent: Release History
 nav_order: 4
 description: Verify local Stagehand executable identity and calibrate offline browser tests in the 0.4.4 release.
 ---
@@ -77,5 +76,5 @@ No real provider calls or live billing qualification form part of this release.
 
 ## Next Steps
 
-- Follow [Upgrading]({% link _reference/upgrading.md %}) for the local diagnostic change.
+- Follow the [0.4.4 upgrading guide](https://github.com/yorzi/ruby_llm-browser/blob/v0.4.4/docs/_reference/upgrading.md) for the local diagnostic change.
 - Review [the roadmap]({% link _reference/roadmap.md %}) before preparing live tests.

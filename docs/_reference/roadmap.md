@@ -26,7 +26,8 @@ Version 0.1.0 introduced the offline foundation: Inspect, Extract, URL policy, b
 results, operation bookkeeping, Rails jobs, and Act simulation. It does not provide a
 supported live backend. The current Stagehand adapter refuses live operations. The
 0.3.0 release adds opt-in Rails result delivery to host-owned storage;
-it does not add a gem-managed results database or guaranteed delivery.
+it does not add a gem-managed results database or guaranteed delivery. Version
+1.0.0.rc.1 freezes that offline API before live qualification, at the owner's direction.
 
 **This is a proposed development sequence, not a list of available features or release
 dates.** Future API names below are proposals. Keep each release small; use patch
@@ -35,18 +36,19 @@ releases for fixes and split a milestone if implementation reveals a larger chan
 ## Release Sequence
 
 Build convenience on the current offline API first. Complete the Rails result path
-next. Qualify one live deployment before advertising browser support, then use pilot
-feedback to settle the public API.
+next. Freeze the offline API as a release candidate, then qualify one live deployment
+before advertising browser support. Use pilot feedback to confirm the frozen API.
 
 | Version | Outcome | Release condition |
 | --- | --- | --- |
 | 0.2.0 | Easier tool setup and clearer offline diagnostics | Two additive features, tested with no provider requests |
 | 0.3.0 | Usable Rails result delivery | A host can retrieve a job's result after the worker exits |
 | 0.4.4 | Offline local Stagehand groundwork | Executable identity checks and calibrated browser fixtures |
+| 1.0.0.rc.1 | Offline API freeze candidate | Feature freeze, audit fixes, complete upgrade instructions, candidate package verified offline |
 | Next live milestone | One supported live read-only deployment | Egress, final URL, session expiry and cleanup qualified on that deployment |
-| 0.5.0 | Pilot feedback and recovery hardening | Plain-Ruby and Rails workflows exercised outside the test suite |
-| 1.0.0-rc.1 | Stable API candidate | Feature freeze, complete upgrade instructions, candidate package verified |
-| 1.0.0 | Supported read-only integration | All acceptance criteria below pass on the release candidate |
+| Pilots | Real application workflows | Plain-Ruby and Rails workflows exercised outside the test suite |
+| Later candidates | Live support on the frozen API | Each fix or required API change ships as a new release candidate |
+| 1.0.0 | Supported read-only integration | All acceptance criteria below pass on the final release candidate |
 
 ### 0.2.0: Two Small Features
 
@@ -96,9 +98,21 @@ the operation's session state. Verify generator upgrades preserve existing recor
 
 Version 0.4.4 includes the executable identity fix, pinned SDK contracts,
 browser canaries, and hosted documentation metadata fix. Read
-[What's New in 0.4]({% link _getting_started/whats-new-in-0-4.md %}). This release ships the offline
+[What's New in 0.4]({% link _reference/whats-new-in-0-4.md %}). This release ships the offline
 foundation; the original live-deployment milestone remains open. It does not satisfy
 the live acceptance criteria below or advance the project to the pilot stage.
+
+### 1.0.0.rc.1: Freeze the Offline API
+
+Version 1.0.0.rc.1 freezes tool constructors, factory arguments, result fields, error
+codes, backend/store contracts, and Rails schema/delivery hooks. It fixes defects found
+by the 1.0 audit and publishes upgrade instructions from 0.4.4. Read
+[What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}) for the stable
+surface. `StagehandBackend` and `Act` stay experimental.
+
+The owner chose to cut this candidate before the live milestone and pilots. It ships
+the offline foundation only. It does not satisfy the live acceptance criteria below,
+and it does not advance to 1.0.0 while they remain open.
 
 ### Next Live Milestone: Qualify One Read-only Deployment
 
@@ -128,7 +142,7 @@ If the deployment cannot meet the required controls, stop this milestone and rec
 the gap. Keep live support disabled. Do not replace qualification with a boolean flag
 or promote an offline-only package to 1.0 under this plan.
 
-### 0.5.0: Exercise Real Application Workflows
+### Pilots: Exercise Real Application Workflows
 
 Run two authorized pilots: a plain-Ruby extraction and a Rails background extraction
 with durable host result retrieval. Record the exact dependency/deployment versions,
@@ -137,20 +151,19 @@ host application is sufficient; customer adoption is not a release prerequisite.
 
 Use pilot findings to improve errors, delivery, cancellation, and recovery. Confirm
 that duplicate jobs do not repeat provider starts, unknown outcomes remain visible,
-and result limits and redaction behave as documented. Resolve public API changes now
-and provide migrations before freezing the API.
+and result limits and redaction behave as documented. Ship any required public API
+change in a new release candidate with migration instructions.
 
-### 1.0.0-rc.1: Freeze and Verify
+### Later Candidates: Verify Before 1.0.0
 
-Freeze tool constructors, factory arguments, result fields, error codes, backend/store
-contracts, and Rails schema/delivery hooks. Publish migration instructions for every
-breaking pre-1.0 change. Run the declared Ruby/RubyLLM/Rails matrix, build the gem,
-install the actual artifact in a clean environment, and verify its shipped examples,
+Run the declared Ruby/RubyLLM/Rails matrix for each candidate, build the gem, install
+the actual artifact in a clean environment, and verify its shipped examples,
 generator, guides, and dependency audit.
 
-Repeat the live qualification against the candidate's exact artifact and deployment.
-Fix defects through further release candidates. Feature requests return to a later
-minor release. A candidate with an unresolved blocker does not advance to 1.0.0.
+Repeat the live qualification against the final candidate's exact artifact and
+deployment. Fix defects through further release candidates. Feature requests return
+to a later minor release. A candidate with an unresolved blocker does not advance to
+1.0.0.
 
 ## 1.0.0 Acceptance Criteria
 

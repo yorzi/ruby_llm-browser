@@ -2,7 +2,7 @@
 layout: default
 title: Upgrading
 nav_order: 2
-description: Upgrade from 0.3.0 and configure verified local Stagehand executable identity for offline diagnostics.
+description: Upgrade from 0.4.4 to the 1.0.0.rc.1 release candidate and review the behavior that changed.
 ---
 
 # {{ page.title }}
@@ -11,16 +11,16 @@ description: Upgrade from 0.3.0 and configure verified local Stagehand executabl
 
 After reading this guide, you will know:
 
-- How to update an application from 0.3.0.
-- Why local binary diagnostics require a checksum.
-- Which existing workflows stay supported.
+- How to install the release candidate.
+- Which URL and provenance behavior changed.
+- How duplicate Rails job deliveries now behave.
 
-## Upgrade from 0.3.0
+## Upgrade from 0.4.4
 
-Update your Gemfile and bundle:
+Pin the candidate in your Gemfile and bundle:
 
 ```ruby
-gem "ruby_llm-browser", "~> {{ site.version }}"
+gem "ruby_llm-browser", "1.0.0.rc.1"
 ```
 
 ```sh
@@ -29,38 +29,55 @@ bundle update ruby_llm-browser
 
 This release adds no runtime dependency or gem-managed database migration. Preserve
 all operation, approval, and actor-lock rows. Do not rerun the install generator on
-an existing installation. FakeBackend and opt-in Rails result delivery retain their
-existing contracts.
+an existing installation.
 
-## Supply Local Executable Identity
+## Check Numeric Hosts
 
-The local adapter no longer treats `STAGEHAND_SERVER_VERSION` or an unchecked
-`STAGEHAND_SEA_BINARY` path as a binary pin. Configure an absolute executable path in
-the SDK process environment and pass `server_binary_sha256:` with its host-approved
-lowercase SHA-256 when constructing `StagehandBackend`.
+A browser reads a host whose last label is a number as an IPv4 address.
+`UrlGuard` now applies the same rule:
 
-The local binary diagnostic fails for missing, nonexecutable, changed, or mismatched
-files. An injected `env:` must select the same path as the actual process environment.
-The adapter checks current file bytes without executing the file. Obtain the expected
-digest through your artifact review and protect the executable during use. See
-[API and configuration]({% link _reference/api-and-configuration.md %}) for the full
-contract. Remote diagnostics do not require this option.
+```ruby
+policy.authorize_destination!("https://123.de/")     # allowed if listed
+policy.authorize_destination!("http://010.0.0.1/")   # raises InvalidInput
+```
 
-Stagehand remains unsupported even when the binary check passes. Do not replace the
-live qualification gate with a capability override. The new browser canaries calibrate
-offline fixtures; they do not establish production isolation or cleanup.
+Hostnames such as `123.de` and `a1.be` were refused in 0.4.4. They are now ordinary
+hostnames. Zero-padded or out-of-range dotted quads now raise `INVALID_INPUT`. Write
+IP allowlist entries in canonical dotted decimal. The internal `NUMERIC_HOST` and
+`HEXY_HOST` constants are removed.
+
+## Review verify_dns
+
+`Policy.new(verify_dns: false)` had no effect in 0.4.4. It now skips hostname
+resolution. IP literals are still range-checked. Remove the option unless browser-side
+egress enforces connection-time address checks. Values other than `true` or `false`
+now raise `INVALID_INPUT`.
+
+## Compare final_url Values
+
+`Result#final_url` and locator URLs now keep non-secret query parameters exactly as
+encoded. In 0.4.4, `?q=a%20b` became `?q=a+b` and `;` separators were percent-encoded.
+Secret-named values are still replaced with `%5BREDACTED%5D`, now also after `;`.
+Userinfo is removed. If you stored 0.4.4 provenance URLs, normalize before comparing.
+
+## Expect Attached Duplicate Jobs
+
+`Rails::OperationJob` no longer bumps the operation fence when a delivery starts.
+The engine's atomic reserved-to-starting claim decides which delivery runs. A
+duplicate that loses the claim returns `:attached` instead of raising `InvalidInput`,
+and the running delivery keeps its result. Cancellation and the reaper still fence
+workers. Operation summaries no longer show a fence increment for a normal run.
 
 ## Earlier Versions
 
-For upgrades from 0.2.0, first read the
-[0.3.0 upgrading guide](https://github.com/yorzi/ruby_llm-browser/blob/v0.3.0/docs/_reference/upgrading.md)
-for result delivery, immutable results, worker fencing, and delivery recovery.
-For upgrades from 0.1.0, start with the
-[0.2.0 upgrading guide](https://github.com/yorzi/ruby_llm-browser/blob/v0.2.0/docs/_reference/upgrading.md).
-Preserve operation data and use additive migrations where required.
+For upgrades from 0.3.0, first read the
+[0.4.4 upgrading guide](https://github.com/yorzi/ruby_llm-browser/blob/v0.4.4/docs/_reference/upgrading.md)
+for local executable identity. For older versions, follow the
+[0.3.0](https://github.com/yorzi/ruby_llm-browser/blob/v0.3.0/docs/_reference/upgrading.md) and
+[0.2.0](https://github.com/yorzi/ruby_llm-browser/blob/v0.2.0/docs/_reference/upgrading.md)
+guides in order. Preserve operation data and use additive migrations where required.
 
 ## Next Steps
 
-- Read [What's New in 0.4]({% link _getting_started/whats-new-in-0-4.md %}).
-- Review [local deployment feasibility]({% link _advanced/local-stagehand-deployment.md %})
-  and [release history]({% link _reference/release-history.md %}).
+- Read [What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}).
+- Review [release history]({% link _reference/release-history.md %}).
