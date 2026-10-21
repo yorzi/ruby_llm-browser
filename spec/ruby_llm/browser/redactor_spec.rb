@@ -3,6 +3,35 @@
 require "spec_helper"
 
 RSpec.describe RubyLLM::Browser::Redactor do
+  describe ".url" do
+    it "removes userinfo and the fragment" do
+      expect(described_class.url("https://user:pass@docs.example.com/a?b=1#frag"))
+        .to eq("https://docs.example.com/a?b=1")
+    end
+
+    it "keeps ordinary query parameters exactly as encoded" do
+      url = "https://docs.example.com/search?q=a%20b&tag=c+d&path=x%2Fy;page=2"
+
+      expect(described_class.url(url)).to eq(url)
+    end
+
+    it "redacts secret-named query values with either separator" do
+      url = "https://docs.example.com/p?q=1&api_key=sk-1;Access-Token=t-2&x=3"
+
+      expect(described_class.url(url))
+        .to eq("https://docs.example.com/p?q=1&api_key=%5BREDACTED%5D;Access-Token=%5BREDACTED%5D&x=3")
+    end
+
+    it "scrubs known secret literals anywhere in the URL" do
+      expect(described_class.url("https://docs.example.com/sk-live-123456", secrets: [ "sk-live-123456" ]))
+        .to eq("https://docs.example.com/[REDACTED]")
+    end
+
+    it "fails closed for an unparseable URL" do
+      expect(described_class.url("https://docs.example.com/a b")).to eq("[REDACTED URL]")
+    end
+  end
+
   describe ".redact" do
     it "redacts values whose key names look secret" do
       input = {

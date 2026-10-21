@@ -16,6 +16,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   out-of-range dotted quads such as `010.0.0.1` are now rejected.
 - `Policy.new(verify_dns: false)` now skips hostname resolution as documented. It was
   previously ignored. Non-boolean values raise `InvalidInput`.
+- `Redactor.url` now removes userinfo; `URI#userinfo = nil` had silently kept it. It
+  also keeps non-secret query parameters exactly as encoded, so `final_url` matches the
+  page that was read, and it redacts secret-named values after `;` separators.
 
 ## [0.4.4] - 2026-10-21
 

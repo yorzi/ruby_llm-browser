@@ -16,6 +16,12 @@ module RubyLLM
       # The replacement for redacted values.
       REDACTED = "[REDACTED]"
 
+      # {REDACTED} as it appears inside a URL query.
+      ENCODED_REDACTED = URI.encode_www_form_component(REDACTED)
+
+      # One `name=value` query parameter and the separator before it.
+      QUERY_PARAMETER = /(\A|[&;])([^&;=]*)=[^&;]*/
+
       # JSON preview marker when a value is too large to return whole.
       TRUNCATED = "[TRUNCATED]"
 
@@ -118,18 +124,24 @@ module RubyLLM
       end
 
       # Removes userinfo, fragments and credential-like query values from provenance.
+      # Other query parameters keep their original encoding and separators.
       def url(value, secrets: [])
         uri = URI.parse(value.to_s)
-        uri.userinfo = nil if uri.respond_to?(:userinfo=)
+        uri.user = nil if uri.userinfo # `userinfo = nil` is a no-op in URI
         uri.fragment = nil
-        if uri.query
-          uri.query = URI.encode_www_form(URI.decode_www_form(uri.query).map do |key, nested|
-            [ key, secret_key?(key) ? REDACTED : nested ]
-          end)
-        end
+        uri.query = redact_query(uri.query) if uri.query
         scrub_string(uri.to_s, secrets: secrets)
       rescue URI::Error, ArgumentError
         "[REDACTED URL]"
+      end
+
+      # Replaces the values of secret-named parameters split on `&` or `;`.
+      # @raise [ArgumentError] a parameter name has invalid percent-encoding
+      def redact_query(query)
+        query.gsub(QUERY_PARAMETER) do
+          separator, key = Regexp.last_match.captures
+          secret_key?(URI.decode_www_form_component(key)) ? "#{separator}#{key}=#{ENCODED_REDACTED}" : Regexp.last_match(0)
+        end
       end
 
       def sort_keys(value)
