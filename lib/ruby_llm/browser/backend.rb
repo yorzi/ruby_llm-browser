@@ -11,12 +11,17 @@ module RubyLLM
     class Session
       attr_reader :id, :url, :started_at
 
+      # Copies and freezes the supplied identity, URL and time. Use {#with_url} to
+      # represent navigation rather than changing a retained session handle.
+      # @param id [String] non-empty provider session identity
+      # @param url [String, nil] current browser URL
+      # @param started_at [Time, nil] session start time
       def initialize(id:, url: nil, started_at: nil)
         raise InvalidInput, "session id must be a non-empty String" unless id.is_a?(String) && !id.empty?
 
-        @id = id
-        @url = url
-        @started_at = started_at
+        @id = Immutable.copy(id)
+        @url = Immutable.copy(url)
+        @started_at = Immutable.copy(started_at)
         freeze
       end
 
@@ -26,7 +31,7 @@ module RubyLLM
       end
 
       def to_h
-        { id: id, url: url, started_at: started_at&.utc&.iso8601 }
+        { id: id, url: url, started_at: started_at&.getutc&.iso8601 }
       end
 
       def inspect = "#<#{self.class} id=#{id} url=#{url.inspect}>"
@@ -84,6 +89,9 @@ module RubyLLM
       end
 
       # Attempts to terminate +session+. Returns true only when closure is confirmed.
+      # Only the literal `true` confirms closure. A response object, status string,
+      # acknowledgement hash, false or nil leaves cleanup pending and holds quota.
+      # @return [Boolean] whether termination of this exact session is confirmed
       def end_session(_session, operation:, now:)
         raise NotImplementedError, "Backend#end_session must be implemented"
       end

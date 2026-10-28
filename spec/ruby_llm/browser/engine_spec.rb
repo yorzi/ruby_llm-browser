@@ -28,6 +28,19 @@ RSpec.describe RubyLLM::Browser::Engine do
   end
 
   describe "#inspect" do
+    [ { success: true }, "true", :closed, 1, nil ].each do |acknowledgement|
+      it "retains quota for a non-boolean cleanup acknowledgement #{acknowledgement.inspect}" do
+        allow(backend).to receive(:end_session).and_return(acknowledgement)
+
+        result = engine.inspect(url: url)
+
+        expect(result.status).to eq(:cleanup_pending)
+        expect(result.error_code).to eq("CLEANUP_PENDING")
+        expect(sole_operation).to be_open
+        expect { engine.inspect(url: url) }.to raise_error(RubyLLM::Browser::BudgetExhausted)
+      end
+    end
+
     it "navigates, observes and records a closed operation with provenance" do
       result = engine.inspect(url: url, instruction: "the docs link")
 

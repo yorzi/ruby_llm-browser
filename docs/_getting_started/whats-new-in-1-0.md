@@ -19,8 +19,9 @@ After reading this guide, you will know:
 
 ## Try the Release Candidate
 
-Pin the exact candidate. Bundler does not select a prerelease from an ordinary
-version range:
+This candidate is under development and is not published yet. Test the source checkout
+or the locally built gem. After publication, pin the exact candidate. Bundler does
+not select a prerelease from an ordinary version range:
 
 ```ruby
 gem "ruby_llm-browser", "1.0.0.rc.1"
@@ -32,8 +33,9 @@ supported backend for operations. The Stagehand adapter still refuses live calls
 
 ## Rely on the Stable API
 
-Version 1.0.0.rc.1 freezes the public API. Until 2.0, these change only in
-backward-compatible ways:
+Version 1.0.0.rc.1 proposes the public API freeze. The compatibility commitment below
+applies when 1.0.0 is released. A later candidate may revise a contract with migration
+instructions if live qualification reveals a gap. The intended stable surface is:
 
 - `RubyLLM::Browser.tools(context:, schema:)`, `Inspect.new(context:)`, and
   `Extract.new(context:, schema:)`, with the model-facing names `browser_inspect` and
@@ -56,6 +58,12 @@ keyword.
 
 The candidate fixes defects found during the 1.0 audit:
 
+- Cleanup accepts only the literal `true` as confirmation. A response object or
+  acknowledgement hash no longer releases quota in the Engine or Rails reaper.
+- Session identity, URL and timestamps are copied and frozen. `with_url` returns a
+  new handle, and serialization preserves the original timezone.
+- Package verification rejects an archive with the wrong name or version before
+  installation and checks the version activated in the clean environment.
 - A duplicate Rails job delivery could fence the delivery that started the browser
   session. That delivery then skipped result delivery. Duplicates now return
   `:attached` and leave the running delivery alone.
@@ -72,9 +80,9 @@ or new runtime dependency is required.
 
 ## Know What Remains Before 1.0.0
 
-This candidate freezes the offline API. It does not complete the live acceptance
-criteria. A supported live read-only deployment and the two pilot workflows remain
-open, as the [roadmap]({% link _reference/roadmap.md %}) describes. If live
+This development candidate proposes the offline API freeze. A supported live
+read-only deployment and the two pilot workflows must pass before RC acceptance,
+as the [roadmap]({% link _reference/roadmap.md %}) describes. If live
 qualification needs an API change, it ships in a later release candidate.
 
 ## Next Steps

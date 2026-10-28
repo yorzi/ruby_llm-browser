@@ -3,7 +3,7 @@
 An unofficial [RubyLLM](https://rubyllm.com) extension for read-only browser inspection
 and schema-checked extraction, with an optional Rails 8 adapter.
 
-**1.0.0.rc.1 supports offline use only.** `FakeBackend` runs without credentials or network
+**1.0.0.rc.1 is an unpublished, offline-only development candidate.** `FakeBackend` runs without credentials or network
 requests. The experimental Stagehand adapter refuses live operations; `Act` is an
 offline simulation. This project is not maintained or endorsed by RubyLLM or Browserbase.
 
@@ -13,14 +13,14 @@ offline simulation. This project is not maintained or endorsed by RubyLLM or Bro
 
 ## Install
 
-Use Ruby 3.2+ and RubyLLM 2.x. Add the release candidate to your Gemfile, then run
-`bundle install`:
+Use Ruby 3.2+ and RubyLLM 2.x. Install the latest stable release:
 
 ```ruby
-gem "ruby_llm-browser", "1.0.0.rc.1"
+gem "ruby_llm-browser", "~> 0.4.4"
 ```
 
-The latest stable release is 0.4.4 (`gem "ruby_llm-browser", "~> 0.4.4"`).
+For candidate development, use a source checkout and follow
+[development and testing](docs/_advanced/development-and-testing.md).
 
 ## Try it offline
 

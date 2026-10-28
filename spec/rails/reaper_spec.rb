@@ -60,6 +60,24 @@ RSpec.describe RubyLLM::Browser::Rails::Reaper do
     expect(rails_store.fetch(operation.id)).to be_open
   end
 
+  [ { success: true }, "true", :closed, 1, nil ].each do |acknowledgement|
+    it "holds quota until a boolean cleanup confirmation replaces #{acknowledgement.inspect}" do
+      active = RubyLLM::Browser::FakeBackend.new(reconcile_state: :active)
+      allow(active).to receive(:end_session).and_return(acknowledgement)
+      single_slot = RubyLLM::Browser::Budget.new(max_concurrent: 1)
+      operation = reserve!(state: :active, session_id: "s1", budget: single_slot)
+      next_operation = build_operation(id: "op-next", budget: single_slot)
+
+      expect(reaper(backend: active).sweep(now: now)[:cleanup_pending]).to eq(1)
+      expect(rails_store.fetch(operation.id)).to be_open
+      expect { rails_store.reserve(next_operation) }.to raise_error(RubyLLM::Browser::BudgetExhausted)
+
+      allow(active).to receive(:end_session).and_return(true)
+      expect(reaper(backend: active).sweep(now: now)[:closed]).to eq(1)
+      expect { rails_store.reserve(next_operation) }.not_to raise_error
+    end
+  end
+
   it "leaves an unconfirmed outcome unknown with its reservation held" do
     unknown = RubyLLM::Browser::FakeBackend.new(reconcile_state: :unknown)
     operation = reserve!(state: :unknown)

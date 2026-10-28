@@ -6,8 +6,6 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.0.0.rc.1] - 2026-10-21
-
 ### Changed
 
 - Freeze the public API for the 1.0 series: tool constructors and the tool factory,
@@ -17,6 +15,16 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Accept only the literal `true` as a confirmed cleanup result in the Engine and
+  Rails reaper. SDK acknowledgements and other truthy values retain cleanup state
+  and concurrency quota.
+- Copy and freeze session identity, URL and timestamp; serialize local start times
+  without mutating the supplied or stored time.
+- Reject wrong-name, wrong-version and corrupt gem archives before install
+  verification, confirm the activated candidate version, and audit the optional
+  installed Rails runtime as well as the core runtime.
+- Require patched Crass and ERB in development/test bundles, and install patched
+  ERB explicitly for isolated Rails verification instead of accepting an old default gem.
 - A duplicate `Rails::OperationJob` delivery that read a reserved row before the
   first delivery claimed it no longer bumps the fence. It now returns `:attached`
   instead of raising, and the first delivery keeps its lease and delivers its result.

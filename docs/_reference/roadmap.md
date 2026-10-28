@@ -27,7 +27,8 @@ results, operation bookkeeping, Rails jobs, and Act simulation. It does not prov
 supported live backend. The current Stagehand adapter refuses live operations. The
 0.3.0 release adds opt-in Rails result delivery to host-owned storage;
 it does not add a gem-managed results database or guaranteed delivery. Version
-1.0.0.rc.1 freezes that offline API before live qualification, at the owner's direction.
+1.0.0.rc.1 is an unpublished development candidate. Its offline checks do not
+complete the live deployment or pilot requirements.
 
 **This is a proposed development sequence, not a list of available features or release
 dates.** Future API names below are proposals. Keep each release small; use patch
@@ -36,17 +37,17 @@ releases for fixes and split a milestone if implementation reveals a larger chan
 ## Release Sequence
 
 Build convenience on the current offline API first. Complete the Rails result path
-next. Freeze the offline API as a release candidate, then qualify one live deployment
-before advertising browser support. Use pilot feedback to confirm the frozen API.
+next. Qualify one live deployment, exercise both pilot workflows, then freeze the
+validated API and verify the release candidate before advertising 1.0 support.
 
 | Version | Outcome | Release condition |
 | --- | --- | --- |
 | 0.2.0 | Easier tool setup and clearer offline diagnostics | Two additive features, tested with no provider requests |
 | 0.3.0 | Usable Rails result delivery | A host can retrieve a job's result after the worker exits |
 | 0.4.4 | Offline local Stagehand groundwork | Executable identity checks and calibrated browser fixtures |
-| 1.0.0.rc.1 | Offline API freeze candidate | Feature freeze, audit fixes, complete upgrade instructions, candidate package verified offline |
 | Next live milestone | One supported live read-only deployment | Egress, final URL, session expiry and cleanup qualified on that deployment |
 | Pilots | Real application workflows | Plain-Ruby and Rails workflows exercised outside the test suite |
+| 1.0.0.rc.1 | API freeze candidate in development | Live and pilot gates complete, feature freeze, upgrade instructions, exact candidate package verified |
 | Later candidates | Live support on the frozen API | Each fix or required API change ships as a new release candidate |
 | 1.0.0 | Supported read-only integration | All acceptance criteria below pass on the final release candidate |
 
@@ -110,9 +111,10 @@ by the 1.0 audit and publishes upgrade instructions from 0.4.4. Read
 [What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}) for the stable
 surface. `StagehandBackend` and `Act` stay experimental.
 
-The owner chose to cut this candidate before the live milestone and pilots. It ships
-the offline foundation only. It does not satisfy the live acceptance criteria below,
-and it does not advance to 1.0.0 while they remain open.
+The current build verifies the offline foundation only and remains unpublished.
+Under the original sequence, the live milestone and both pilots below must pass
+before this candidate is accepted for release. Do not treat a version bump, API
+freeze proposal, or an offline package check as completion of those gates.
 
 ### Next Live Milestone: Qualify One Read-only Deployment
 

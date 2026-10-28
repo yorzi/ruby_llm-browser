@@ -89,7 +89,7 @@ module RubyLLM
           return false if operation.session_id.nil?
 
           session = Session.new(id: operation.session_id)
-          @backend.end_session(session, operation: operation, now: now)
+          @backend.end_session(session, operation: operation, now: now).equal?(true)
         rescue StandardError
           false
         end

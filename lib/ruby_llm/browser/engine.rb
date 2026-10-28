@@ -214,7 +214,7 @@ module RubyLLM
             false
           end
 
-        if closed
+        if closed.equal?(true)
           begin
             store.confirm_closed(closing, session_id: attempt.session.id, now: now)
           rescue StandardError

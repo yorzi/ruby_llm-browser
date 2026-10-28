@@ -8,6 +8,7 @@ require "json"
 require "open3"
 require "rbconfig"
 require "tmpdir"
+require "rubygems/package"
 require_relative "../lib/ruby_llm/browser/version"
 
 supplied = ARGV.find { |arg| !arg.start_with?("--") }
@@ -20,6 +21,15 @@ home = Dir.mktmpdir("browser-package-", base)
 snapshot = File.join(home, File.basename(artifact))
 File.binwrite(snapshot, File.binread(artifact))
 artifact = snapshot
+begin
+  specification = Gem::Package.new(artifact).spec
+rescue Gem::Package::FormatError
+  abort "Artifact is not a readable gem"
+end
+abort "Artifact name does not match ruby_llm-browser" unless specification.name == "ruby_llm-browser"
+unless specification.version.to_s == RubyLLM::Browser::VERSION
+  abort "Artifact version does not match #{RubyLLM::Browser::VERSION}"
+end
 puts "SHA256=#{Digest::SHA256.file(artifact).hexdigest}"
 $stdout.flush
 environment = {
@@ -36,12 +46,13 @@ end
 
 verification = lambda do
   run.call("install", "-S", "gem", "install", artifact, "--no-document")
-  puts run.call("core", "-e", <<~'RUBY')
+  puts run.call("core", "-e", <<~'RUBY', RubyLLM::Browser::VERSION)
     require "json"
     require "ruby_llm/browser"
     loaded = $LOADED_FEATURES.grep(%r{/(?:active_record|active_job|railties)/|/stagehand/client\.rb})
     raise "core loaded framework or SDK client" unless loaded.empty?
     specification = Gem.loaded_specs.fetch("ruby_llm-browser")
+    raise "activated a different package version" unless specification.version.to_s == ARGV.fetch(0)
     gem_home = File.realpath(ENV.fetch("GEM_HOME"))
     gem_path = File.realpath(specification.full_gem_path)
     raise "activated outside the isolated GEM_HOME" unless gem_path.start_with?("#{gem_home}#{File::SEPARATOR}")
@@ -56,21 +67,22 @@ verification = lambda do
                JSON.pretty_generate(Gem.loaded_specs.transform_values { |s| s.version.to_s }))
     puts "CORE_PACKAGE_PASS"
   RUBY
-  if ARGV.include?("--audit")
+  audit_activated = lambda do |inventory, label|
     require "bundler/audit/database"
     database = Bundler::Audit::Database.new
     vulnerable = []
-    JSON.parse(File.read(File.join(home, "activated-versions.json"))).each do |name, version|
+    JSON.parse(File.read(File.join(home, inventory))).each do |name, version|
       specification = Gem::Specification.new { |spec| spec.name = name; spec.version = version }
       database.check_gem(specification) { |advisory| vulnerable << "#{name} #{version}: #{advisory.id}" }
     end
     abort vulnerable.join("\n") unless vulnerable.empty?
 
-    puts "CLEAN_RUNTIME_ADVISORIES_PASS"
+    puts label
   end
+  audit_activated.call("activated-versions.json", "CLEAN_RUNTIME_ADVISORIES_PASS") if ARGV.include?("--audit")
   if ARGV.include?("--rails")
     run.call("install-rails", "-S", "gem", "install", "activerecord:8.1.4", "activejob:8.1.4",
-             "railties:8.1.4", "sqlite3:2.10.0", "--no-document")
+             "railties:8.1.4", "sqlite3:2.10.0", "erb:6.0.7", "--no-document")
     puts run.call("rails", "-e", <<~'RUBY')
       require "ruby_llm/browser/rails"
       require "rails/generators"
@@ -89,8 +101,11 @@ verification = lambda do
       migration.suppress_messages { migration.migrate(:up) }
       raise "missing actor lock" unless ActiveRecord::Base.connection.table_exists?("ruby_llm_browser_actors")
       migration.suppress_messages { migration.migrate(:down) }
+      File.write(File.join(ENV.fetch("GEM_HOME"), "activated-rails-versions.json"),
+                 JSON.pretty_generate(Gem.loaded_specs.transform_values { |s| s.version.to_s }))
       puts "RAILS_PACKAGE_PASS"
     RUBY
+    audit_activated.call("activated-rails-versions.json", "CLEAN_RAILS_RUNTIME_ADVISORIES_PASS") if ARGV.include?("--audit")
   end
 end
 

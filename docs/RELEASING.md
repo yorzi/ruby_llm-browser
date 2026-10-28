@@ -17,9 +17,10 @@ After reading this guide, you will know:
 
 ## Compatibility evidence
 
-The source repository's `docs/evidence/V1_0_0_RC_1_VALIDATION.md` records local
-1.0.0.rc.1 checks. The candidate freezes the offline API; live-deployment
-qualification remains incomplete. `docs/evidence/V0_4_4_VALIDATION.md` and
+The source repository's `docs/evidence/V1_0_0_RC_1_VALIDATION.md` records the historical
+2026-10-21 local snapshot. Current candidate acceptance follows the
+[roadmap]({% link _reference/roadmap.md %}); live deployment and pilots remain open.
+`docs/evidence/V0_4_4_VALIDATION.md` and
 `docs/evidence/V0_4_4_RELEASE.md` record the 0.4.4 local checks, remote CI, public
 artifact verification, clean installation, and hosted documentation checks. Historical 0.3.0 checks remain in
 `docs/evidence/V0_3_VALIDATION.md`.
@@ -75,10 +76,13 @@ GEM_HOME, not under the source tree. Do not use `--ignore-dependencies` to claim
 dependency resolution succeeded. A clean network-resolved install is stronger evidence
 than an install that borrows the developer's existing dependencies.
 
-`bin/verify-package` installs without `--ignore-dependencies`, activates the artifact
+`bin/verify-package` first checks the copied archive's gem name and exact candidate
+version. A corrupt or mismatched archive fails before installation. It then installs
+without `--ignore-dependencies`, activates the artifact
 outside the checkout, runs shipped examples, and optionally installs Rails and tests
-the shipped generator/migration. `--audit` checks the actually activated core runtime
-gems against the advisory database refreshed by `bundle-audit check --update`. This
+the shipped generator/migration. `--audit` checks the actually activated core and optional Rails runtime
+gems against the advisory database refreshed by `bundle-audit check --update`. It
+also verifies that the activated gem has the expected candidate version. This
 catches default gems that a development lockfile may omit. Logs and a JSON version
 inventory are retained in the temporary evidence directory printed by the command.
 

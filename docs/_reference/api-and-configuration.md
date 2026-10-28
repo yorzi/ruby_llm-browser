@@ -115,6 +115,15 @@ After a session starts, the Engine attempts cleanup and returns a failure result
 Cleanup failure can supersede the original result with `cleanup_pending`; inspect the
 durable operation's `error_code` and arrange host review for unknown effects.
 
+A custom backend's `end_session` must return the literal `true` only after confirming
+termination of that exact session. The Engine and Rails reaper reject truthy response
+objects, strings and acknowledgement hashes as confirmation. An unconfirmed close
+keeps the concurrency slot reserved until reconciliation or a confirmed close.
+
+`Session` copies and freezes its ID, URL and start time. Use `with_url` to return a
+new session after navigation. Caller-owned inputs stay mutable, and `to_h` renders
+start times in UTC without changing the stored timezone.
+
 Safe error codes: `INVALID_INPUT`, `NOT_AUTHORIZED`, `UNSUPPORTED_SECURITY_CAPABILITY`,
 `BUDGET_EXHAUSTED`, `SESSION_UNKNOWN`, `CLEANUP_PENDING`, `APPROVAL_REQUIRED`,
 `APPROVAL_STALE`, and `PROVIDER_ERROR`.

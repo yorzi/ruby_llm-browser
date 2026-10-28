@@ -111,7 +111,9 @@ The install verifier copies the input artifact before testing and prints that sn
 SHA-256. A later build cannot replace the file under verification.
 
 Record the exact artifact hash, dependency versions, checks, and not-run boundaries in
-the candidate validation note. Local browser tests prove fixture application wiring.
+the local candidate validation note under the ignored `drafts/` directory. This note
+is optional local material; packaged guides do not depend on it. Keep release-specific
+audit logs and one-off reports there as well. Local browser tests prove fixture application wiring.
 They do not establish real provider egress, session TTL, cleanup, billing, external
 adoption, remote CI success, or publication. Follow the
 [release checklist]({% link RELEASING.md %}) before releasing.

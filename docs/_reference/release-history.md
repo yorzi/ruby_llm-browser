@@ -18,7 +18,7 @@ release notes to identify the exact source for this version.
 
 | Release | Date | Highlights |
 | --- | --- | --- |
-| [1.0.0.rc.1]({% link _getting_started/whats-new-in-1-0.md %}) | 2026-10-21 | Offline API freeze candidate with audit fixes for job duplicates, numeric hosts, `verify_dns`, and URL provenance; live support remains open |
+| [1.0.0.rc.1]({% link _getting_started/whats-new-in-1-0.md %}) | Unreleased | Offline API freeze candidate with audit fixes for job duplicates, numeric hosts, `verify_dns`, and URL provenance; live support remains open |
 | [0.4.4]({% link _reference/whats-new-in-0-4.md %}) | 2026-10-21 | Verified local executable identity, pinned SDK contracts, and offline browser network canaries |
 | [0.3.0]({% link _reference/whats-new-in-0-3.md %}) | 2026-10-19 | Opt-in Rails result delivery, durable host example, recovery and upgrade verification |
 | [0.2.0]({% link _reference/whats-new-in-0-2.md %}) | 2026-10-19 | Read-only tool factory, backend-aware Doctor, and agent development/browser verification |

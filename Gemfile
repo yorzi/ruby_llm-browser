@@ -8,6 +8,9 @@ gemspec
 gem "ruby_llm", ENV.fetch("RUBY_LLM_VERSION", ">= 2.0"), "< 3"
 
 group :development, :test do
+  # Rails sanitization fixtures must not resolve the vulnerable tokenizer.
+  gem "crass", ">= 1.0.8", require: false
+  gem "erb", ">= 6.0.4", require: false
   gem "activejob", ENV.fetch("RAILS_VERSION", "~> 8.1.0")
   gem "activerecord", ENV.fetch("RAILS_VERSION", "~> 8.1.0")
   gem "bundler-audit", "~> 0.9", require: false
