@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         ruby: ["3.2", "3.3", "3.4"]
-        ruby_llm: ["2.0.0", "2.1.1"]
+        ruby_llm: ["2.0.0", "2.1.1", "2.2.3"]
         rails: ["~> 8.1.0"]
         include:
           - ruby: "3.2"
