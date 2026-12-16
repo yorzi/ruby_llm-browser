@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Test against RubyLLM 2.2.3, which new installs resolve, in CI. The Act integration
+  spec no longer calls `Chat#awaiting_approval?`, which RubyLLM 2.2 removed.
+
 ## [0.4.4] - 2026-10-21
 
 ### Added
