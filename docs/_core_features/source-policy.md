@@ -40,6 +40,7 @@ The default scheme allowlist is HTTP and HTTPS, and the default ports are 80 and
 DNS verification is enabled. Public address checks reject loopback, private, link-local,
 multicast, documentation, and cloud metadata ranges. A wildcard such as
 `*.example.com` matches subdomains and does not allow the bare `example.com` host.
+Host matching ignores case. Each label before the wildcard suffix must be nonempty.
 
 ## Keep Host and Browser Policy Aligned
 

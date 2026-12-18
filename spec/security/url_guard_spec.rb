@@ -20,6 +20,19 @@ RSpec.describe RubyLLM::Browser::UrlGuard do
 
   let(:allowed_hosts) { [ "example.com", "docs.example.com", "*.example.org", "public.test" ] }
 
+  describe "#host_allowed?" do
+    it "matches exact hosts and wildcard suffixes case-insensitively" do
+      expect(guard.host_allowed?("EXAMPLE.com")).to be(true)
+      expect(guard.host_allowed?("A.B.Example.ORG")).to be(true)
+    end
+
+    it "requires nonempty labels before a wildcard suffix" do
+      %w[.example.org .a.example.org a..example.org].each do |host|
+        expect(guard.host_allowed?(host)).to be(false)
+      end
+    end
+  end
+
   describe "#authorize!" do
     it "normalizes scheme, host, default port and drops the fragment" do
       uri = guard.authorize!("HTTP://Example.COM:80/a?b=1#frag")

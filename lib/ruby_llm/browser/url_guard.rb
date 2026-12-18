@@ -110,6 +110,7 @@ module RubyLLM
 
       # True when the exact host (case-insensitive) matches an allowlist entry.
       def host_allowed?(host)
+        host = host.to_s.downcase
         allowed_hosts.any? { |pattern| host_matches?(pattern, host) }
       end
 
@@ -167,7 +168,7 @@ module RubyLLM
         return host == pattern unless pattern.start_with?("*.")
 
         suffix = pattern.delete_prefix("*.")
-        host.end_with?(".#{suffix}")
+        host.end_with?(".#{suffix}") && !host.start_with?(".") && !host.include?("..")
       end
 
       def effective_port(uri)

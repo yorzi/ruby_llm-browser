@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Match hosts case-insensitively in `UrlGuard#host_allowed?` and require nonempty
+  subdomain labels for wildcard entries.
 - Test against RubyLLM 2.2.3, which new installs resolve, in CI. The Act integration
   spec no longer calls `Chat#awaiting_approval?`, which RubyLLM 2.2 removed.
 
