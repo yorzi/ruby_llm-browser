@@ -11,13 +11,13 @@ description: Upgrade from 0.4.4 to the 0.5 series and review changes to URL poli
 
 After reading this guide, you will know:
 
-- How to try the new version.
+- How to install the new version.
 - Which URL and provenance behavior changed.
 - How duplicate Rails job deliveries now behave.
 
 ## Upgrade from 0.4.4
 
-{% if site.docs_unreleased %}To try the unpublished candidate, point your Gemfile at a local checkout of this repository. Adjust the path for your application.
+{% if site.docs_unreleased %}To test the source version, point your Gemfile at a local checkout of this repository. Adjust the path for your application.
 
 ```ruby
 gem "ruby_llm-browser", path: "../ruby_llm-browser"

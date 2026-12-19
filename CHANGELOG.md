@@ -6,38 +6,28 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
+This release improves offline Inspect and Extract workflows. `FakeBackend` remains the only supported backend for operations. Live Stagehand and live Act remain disabled. No database migration or new runtime dependency is required.
+
 ### Changed
 
-- Verify installed packages with Rails 8.1.4.1 and SQLite 2.10.2. Update the documentation bundle to Addressable 2.10.0 and require Puma 7.2.3 or later in the 7.x browser test bundle. Runtime dependencies are unchanged.
+- Return the literal `true` from a custom backend's `end_session` only after confirming closure. The engine and Rails reaper now retain cleanup state and quota for SDK acknowledgements and other truthy responses.
+- Session identity, URL, and start time are copied and frozen. Use `session.with_url(next_url)` for navigation. `Session#to_h` formats the start time in UTC without changing the supplied or stored time.
+- Review your DNS settings before upgrading. The gem now honors `verify_dns: false` and skips hostname resolution. IP literals still undergo range checks. Non-boolean values raise `InvalidInput`.
 
 ### Fixed
 
-- Accept only the literal `true` as a confirmed cleanup result in the Engine and
-  Rails reaper. SDK acknowledgements and other truthy values retain cleanup state
-  and concurrency quota.
-- Copy and freeze session identity, URL and timestamp; serialize local start times
-  without mutating the supplied or stored time.
-- Reject wrong-name, wrong-version and corrupt gem archives before install
-  verification, confirm the activated candidate version, and audit the optional
-  installed Rails runtime as well as the core runtime.
-- Require Crass 1.0.10 or later and ERB 6.0.4 or later in development and test. Install ERB explicitly for isolated Rails verification.
-- A duplicate `Rails::OperationJob` delivery that read a reserved row before the
-  first delivery claimed it no longer bumps the fence. It now returns `:attached`
-  instead of raising, and the first delivery keeps its lease and delivers its result.
-- `UrlGuard` follows the WHATWG URL rule for numeric hosts. Hostnames such as `123.de`
-  or `a1.be` are no longer rejected as ambiguous IP literals, and zero-padded or
-  out-of-range dotted quads such as `010.0.0.1` are now rejected.
-- `Policy.new(verify_dns: false)` now skips hostname resolution as documented. It was
-  previously ignored. Non-boolean values raise `InvalidInput`.
-- `Redactor.url` now removes userinfo; `URI#userinfo = nil` had silently kept it. It
-  also keeps non-secret query parameters exactly as encoded, so `final_url` matches the
-  page that was read, and it redacts secret-named values after `;` separators.
-- The `Act` approval resolver accepts symbol-keyed tool call arguments. A host-built
-  `RubyLLM::ToolCall` with `approval_id:` was previously denied.
-- Match hosts case-insensitively in `UrlGuard#host_allowed?` and require nonempty
-  subdomain labels for wildcard entries.
-- Test against RubyLLM 2.2.3 in CI. The Act integration
-  spec no longer calls `Chat#awaiting_approval?`, which RubyLLM 2.2 removed.
+- A duplicate `Rails::OperationJob` that loses the claim on a reserved row returns `:attached` without changing the first worker's fence or interrupting its result delivery.
+- `UrlGuard#host_allowed?` ignores case and requires nonempty subdomain labels for wildcard entries. Numeric host checks accept names such as `123.de` and `a1.be` and reject zero-padded or out-of-range IPv4 addresses.
+- `Redactor.url` removes user information, preserves the original encoding of ordinary query parameters, and redacts sensitive values after both `&` and `;` separators.
+- The offline `Act` approval resolver accepts symbol-keyed `approval_id` arguments.
+
+### Verification
+
+- CI covers RubyLLM 2.2.3 alongside 2.0.0 and 2.1.1. The approval test no longer depends on the removed `Chat#awaiting_approval?` method.
+- Package verification rejects corrupt or mismatched archives, checks the activated gem version, and audits the installed core and optional Rails dependencies.
+- The isolated installation check uses Rails 8.1.4.1, SQLite 2.10.2, and ERB 6.0.7. Development and test bundles require Crass 1.0.10 or later and ERB 6.0.4 or later. Browser tests require Puma 7.2.3 or later in the 7.x series. The documentation bundle uses Addressable 2.10.0.
 
 ## [0.4.4] - 2026-10-21
 

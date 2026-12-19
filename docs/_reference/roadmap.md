@@ -24,7 +24,7 @@ Ruby and through the optional Rails adapter.
 
 Version 0.1.0 introduced offline Inspect, Extract, URL policy, bounded results, operation bookkeeping, Rails jobs, and Act simulation. The 0.3.0 release added opt-in Rails result delivery to host storage. The host still owns persistence and recovery.
 
-The 0.5.0 candidate brings the offline fixes from the earlier, unpublished 1.0 draft to the 0.x series. The Stagehand adapter still refuses live operations. The live deployment and pilots remain open.
+Version 0.5.0 fixes host matching, URL provenance, duplicate Rails job delivery, and session cleanup. The Stagehand adapter still refuses live operations. The live deployment and pilots remain open.
 
 **This is a proposed development sequence, not a list of available features or release
 dates.** Future API names below are proposals. Keep each release small; use patch
