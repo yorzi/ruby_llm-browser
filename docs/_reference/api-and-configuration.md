@@ -72,7 +72,7 @@ not a resume or retry API for active, unknown, or closed operations.
 ## Source policy
 
 `Policy.new(allowed_hosts: [...])` accepts exact hosts and `*.example.com` subdomains.
-A wildcard does not allow the bare domain. Defaults are HTTP/HTTPS and ports 80/443.
+Matching ignores case. A wildcard requires one or more nonempty subdomain labels and excludes the bare domain. Defaults are HTTP/HTTPS and ports 80/443.
 Keep `verify_dns: true` unless browser-side egress enforces connection-time address
 checks; `false` skips hostname resolution. `resolver:` is injectable for offline fixtures.
 

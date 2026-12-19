@@ -2,7 +2,7 @@
 layout: default
 title: Upgrading
 nav_order: 2
-description: Upgrade from 0.4.4 to the 1.0.0.rc.1 release candidate and review the behavior that changed.
+description: Upgrade from 0.4.4 to the 0.5 series and review changes to URL policy, Rails jobs, and backend cleanup.
 ---
 
 # {{ page.title }}
@@ -11,18 +11,23 @@ description: Upgrade from 0.4.4 to the 1.0.0.rc.1 release candidate and review t
 
 After reading this guide, you will know:
 
-- How to install the release candidate.
+- How to try the new version.
 - Which URL and provenance behavior changed.
 - How duplicate Rails job deliveries now behave.
 
 ## Upgrade from 0.4.4
 
-The candidate is not published yet. Test a local checkout before changing an application.
-After publication, pin the candidate in your Gemfile and bundle:
+{% if site.docs_unreleased %}To try the unpublished candidate, point your Gemfile at a local checkout of this repository. Adjust the path for your application.
 
 ```ruby
-gem "ruby_llm-browser", "1.0.0.rc.1"
+gem "ruby_llm-browser", path: "../ruby_llm-browser"
 ```
+{% else %}Update your Gemfile to use this release.
+
+```ruby
+gem "ruby_llm-browser", "~> {{ site.version }}"
+```
+{% endif %}
 
 ```sh
 bundle update ruby_llm-browser
@@ -32,7 +37,9 @@ This release adds no runtime dependency or gem-managed database migration. Prese
 all operation, approval, and actor-lock rows. Do not rerun the install generator on
 an existing installation.
 
-## Check Numeric Hosts
+## Check Host Patterns
+
+`UrlGuard#host_allowed?` now ignores case for exact names and wildcard suffixes. A pattern such as `*.example.org` accepts `A.B.Example.ORG`. It rejects `example.org` and names with empty labels such as `a..example.org`.
 
 A browser reads a host whose last label is a number as an IPv4 address.
 `UrlGuard` now applies the same rule:
@@ -49,10 +56,7 @@ IP allowlist entries in canonical dotted decimal. The internal `NUMERIC_HOST` an
 
 ## Review verify_dns
 
-`Policy.new(verify_dns: false)` had no effect in 0.4.4. It now skips hostname
-resolution. IP literals are still range-checked. Remove the option unless browser-side
-egress enforces connection-time address checks. Values other than `true` or `false`
-now raise `INVALID_INPUT`.
+In 0.4.4, setting `verify_dns: false` on your policy had no effect. It now skips hostname resolution. IP literals are still range-checked. Remove the option unless browser-side egress enforces connection-time address checks. Values other than `true` or `false` now raise `InvalidInput`.
 
 ## Compare final_url Values
 
@@ -83,10 +87,7 @@ does not modify the original timestamp or its timezone.
 
 ## Audit Rails Host Dependencies
 
-If your host uses Rails sanitization, update `crass` to at least 1.0.8 and refresh its
-dependency audit. The upstream [security advisory](https://github.com/rgrove/crass/security/advisories/GHSA-pq4g-8rxf-4g29)
-describes the affected CSS tokenization. The development bundles require the patched
-version. This optional Rails dependency is not added to the gem's core runtime.
+Refresh your application's dependency audit before upgrading. The development bundles require `crass` 1.0.10 or later. The isolated installation check exercises Rails 8.1.4.1 and SQLite 2.10.2. These are verification dependencies. The core gem still works without Rails.
 
 Also audit the ERB version actually loaded by your Rails host. An older Ruby can
 satisfy dependencies with its vulnerable default ERB even when the development
@@ -106,5 +107,5 @@ guides in order. Preserve operation data and use additive migrations where requi
 
 ## Next Steps
 
-- Read [What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}).
+- Read [What's New in 0.5]({% link _getting_started/whats-new-in-0-5.md %}).
 - Review [release history]({% link _reference/release-history.md %}).

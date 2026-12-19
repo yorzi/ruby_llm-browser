@@ -22,13 +22,9 @@ approved public page or extracts schema-checked data, receives a bounded result 
 provenance, and can account for the browser session through cleanup. It works in plain
 Ruby and through the optional Rails adapter.
 
-Version 0.1.0 introduced the offline foundation: Inspect, Extract, URL policy, bounded
-results, operation bookkeeping, Rails jobs, and Act simulation. It does not provide a
-supported live backend. The current Stagehand adapter refuses live operations. The
-0.3.0 release adds opt-in Rails result delivery to host-owned storage;
-it does not add a gem-managed results database or guaranteed delivery. Version
-1.0.0.rc.1 is an unpublished development candidate. Its offline checks do not
-complete the live deployment or pilot requirements.
+Version 0.1.0 introduced offline Inspect, Extract, URL policy, bounded results, operation bookkeeping, Rails jobs, and Act simulation. The 0.3.0 release added opt-in Rails result delivery to host storage. The host still owns persistence and recovery.
+
+The 0.5.0 candidate brings the offline fixes from the earlier, unpublished 1.0 draft to the 0.x series. The Stagehand adapter still refuses live operations. The live deployment and pilots remain open.
 
 **This is a proposed development sequence, not a list of available features or release
 dates.** Future API names below are proposals. Keep each release small; use patch
@@ -45,9 +41,10 @@ validated API and verify the release candidate before advertising 1.0 support.
 | 0.2.0 | Easier tool setup and clearer offline diagnostics | Two additive features, tested with no provider requests |
 | 0.3.0 | Usable Rails result delivery | A host can retrieve a job's result after the worker exits |
 | 0.4.4 | Offline local Stagehand groundwork | Executable identity checks and calibrated browser fixtures |
+| 0.5.0 | Offline compatibility and lifecycle fixes | Verify the packaged upgrade from 0.4.4 and the supported RubyLLM and Rails combinations |
 | Next live milestone | One supported live read-only deployment | Egress, final URL, session expiry and cleanup qualified on that deployment |
 | Pilots | Real application workflows | Plain-Ruby and Rails workflows exercised outside the test suite |
-| 1.0.0.rc.1 | API freeze candidate in development | Live and pilot gates complete, feature freeze, upgrade instructions, exact candidate package verified |
+| First 1.0 candidate | Proposed API freeze | Live and pilot gates complete, feature freeze, upgrade instructions, exact candidate package verified |
 | Later candidates | Live support on the frozen API | Each fix or required API change ships as a new release candidate |
 | 1.0.0 | Supported read-only integration | All acceptance criteria below pass on the final release candidate |
 
@@ -103,18 +100,9 @@ browser canaries, and hosted documentation metadata fix. Read
 foundation; the original live-deployment milestone remains open. It does not satisfy
 the live acceptance criteria below or advance the project to the pilot stage.
 
-### 1.0.0.rc.1: Freeze the Offline API
+### 0.5.0: Upgrade the Offline Integration
 
-Version 1.0.0.rc.1 freezes tool constructors, factory arguments, result fields, error
-codes, backend/store contracts, and Rails schema/delivery hooks. It fixes defects found
-by the 1.0 audit and publishes upgrade instructions from 0.4.4. Read
-[What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}) for the stable
-surface. `StagehandBackend` and `Act` stay experimental.
-
-The current build verifies the offline foundation only and remains unpublished.
-Under the original sequence, the live milestone and both pilots below must pass
-before this candidate is accepted for release. Do not treat a version bump, API
-freeze proposal, or an offline package check as completion of those gates.
+Review [What's New in 0.5]({% link _getting_started/whats-new-in-0-5.md %}) and [Upgrading]({% link _reference/upgrading.md %}). Check host patterns, DNS settings, result URLs, and custom backend cleanup. Run the Rails job tests against existing rows. The release leaves the 1.0 API freeze for the live milestone and pilots.
 
 ### Next Live Milestone: Qualify One Read-only Deployment
 
@@ -155,6 +143,18 @@ Use pilot findings to improve errors, delivery, cancellation, and recovery. Conf
 that duplicate jobs do not repeat provider starts, unknown outcomes remain visible,
 and result limits and redaction behave as documented. Ship any required public API
 change in a new release candidate with migration instructions.
+
+### First 1.0 Candidate: Review the API
+
+After the live deployment and pilot workflows pass, review the following contracts for the proposed API freeze. Document any changes and the upgrade path before accepting a candidate.
+
+- `RubyLLM::Browser.tools(context:, schema:)`, `Inspect.new(context:)`, and `Extract.new(context:, schema:)`, with the model-facing names `browser_inspect` and `browser_extract` and their `url`, `instruction`, and `max_bytes` arguments.
+- `Context`, `Policy`, and `Budget` keywords, `Configuration` settings, and their defaults.
+- `Result#to_h` keys, the five statuses, and the nine safe error codes.
+- The `Backend`, `OperationStore`, and `ApprovalStore` method contracts, `Capabilities`, `Operation` states, and `Doctor#report` keys.
+- The Rails tables, `Rails::OperationJob.enqueue`, `Rails::Reaper#sweep`, `Rails.context_factory`, and `Rails.result_delivery` with `Rails::ResultDeliveryError` (`RESULT_DELIVERY_FAILED`).
+
+`StagehandBackend` and offline `Act` stay experimental and may change in a minor release. Configuration's reserved `backend` slot has no behavior. See [API and configuration]({% link _reference/api-and-configuration.md %}) for every keyword.
 
 ### Later Candidates: Verify Before 1.0.0
 

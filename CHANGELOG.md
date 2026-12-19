@@ -8,10 +8,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Freeze the public API for the 1.0 series: tool constructors and the tool factory,
-  result fields, statuses, error codes, backend and store contracts, and the Rails
-  schema, job, reaper, and result delivery hooks. `StagehandBackend` and `Act` remain
-  experimental. Live support and the pilot workflows remain open before 1.0.0.
+- Verify installed packages with Rails 8.1.4.1 and SQLite 2.10.2. Update the documentation bundle to Addressable 2.10.0 and require Puma 7.2.3 or later in the 7.x browser test bundle. Runtime dependencies are unchanged.
 
 ### Fixed
 
@@ -23,8 +20,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Reject wrong-name, wrong-version and corrupt gem archives before install
   verification, confirm the activated candidate version, and audit the optional
   installed Rails runtime as well as the core runtime.
-- Require patched Crass and ERB in development/test bundles, and install patched
-  ERB explicitly for isolated Rails verification instead of accepting an old default gem.
+- Require Crass 1.0.10 or later and ERB 6.0.4 or later in development and test. Install ERB explicitly for isolated Rails verification.
 - A duplicate `Rails::OperationJob` delivery that read a reserved row before the
   first delivery claimed it no longer bumps the fence. It now returns `:attached`
   instead of raising, and the first delivery keeps its lease and delivers its result.

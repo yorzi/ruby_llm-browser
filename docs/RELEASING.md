@@ -17,9 +17,9 @@ After reading this guide, you will know:
 
 ## Compatibility evidence
 
-The source repository's `docs/evidence/V1_0_0_RC_1_VALIDATION.md` records the historical
-2026-10-21 local snapshot. Current candidate acceptance follows the
-[roadmap]({% link _reference/roadmap.md %}); live deployment and pilots remain open.
+For the 0.5 series, use the [development checks]({% link _advanced/development-and-testing.md %}) and the CI results for the exact candidate commit. The current matrix covers Ruby 3.2, 3.3, and 3.4 with RubyLLM 2.0.0, 2.1.1, and 2.2.3 on Rails 8.1, plus a Rails 8.0 job. The live deployment and pilots remain open on the [roadmap]({% link _reference/roadmap.md %}).
+
+The source repository's `docs/evidence/V1_0_0_RC_1_VALIDATION.md` records an unpublished local snapshot from 2026-10-21. It predates the 0.5 candidate.
 `docs/evidence/V0_4_4_VALIDATION.md` and
 `docs/evidence/V0_4_4_RELEASE.md` record the 0.4.4 local checks, remote CI, public
 artifact verification, clean installation, and hosted documentation checks. Historical 0.3.0 checks remain in
@@ -36,7 +36,7 @@ JSONSchemer **2.5.0**, and sqlite3 **2.10.0**. Full offline suites cover:
 | 2.0.0 | 8.1.4 | PASS |
 | 2.0.0 | 8.0.5.1 | PASS |
 
-The expanded CI configuration includes Ruby 3.2/3.3/3.4 and RubyLLM 2.0.0/2.1.1,
+The earlier CI configuration included Ruby 3.2/3.3/3.4 and RubyLLM 2.0.0/2.1.1,
 plus Rails 8.0. All seven compatibility jobs and the build/install/advisory job passed
 for commit `0ec34d4` in [this CI run](https://github.com/yorzi/ruby_llm-browser/actions/runs/39086570934).
 Do not treat that run as evidence for later code changes or live provider guarantees.
@@ -48,6 +48,7 @@ Rails 7 and MySQL are not supported targets. PostgreSQL must be tested separatel
 bundle install
 bundle exec rake
 bundle exec bundle-audit check --update
+bundle exec bundle-audit check --gemfile-lock docs/Gemfile.lock
 bundle exec ruby examples/plain_ruby.rb
 bundle exec ruby examples/rails_adapter.rb
 bundle exec ruby examples/rails_results.rb

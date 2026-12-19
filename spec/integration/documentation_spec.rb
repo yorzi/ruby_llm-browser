@@ -30,7 +30,7 @@ RSpec.describe "documentation and package contents" do
       docs/_advanced/rails-integration.md docs/_advanced/result-delivery.md
       docs/_core_features/diagnostics.md docs/_reference/whats-new-in-0-2.md
       docs/_reference/whats-new-in-0-3.md docs/_reference/whats-new-in-0-4.md
-      docs/_getting_started/whats-new-in-1-0.md docs/_reference/upgrading.md
+      docs/_reference/upgrading.md
       docs/_advanced/local-stagehand-deployment.md
       docs/RELEASE_AUDIT.md docs/WORK.md docs/SPEC_BASELINE.md
       examples/plain_ruby.rb examples/rails_adapter.rb examples/rails_results.rb
@@ -39,6 +39,15 @@ RSpec.describe "documentation and package contents" do
     expect(package.files).to include(*expected)
     expect(package.files.grep(/(?:\.sqlite3|\.env|\.gem$|\.lock$|spec\/)/)).to be_empty
     expect(package.files.grep(%r{\A(?:dev/|test/|gemfiles/|docs/evidence/)})).to be_empty
+  end
+
+  it "links to and ships the What's New guide for the package's release series" do
+    series = package.version.segments.first(2).join("-")
+    slug = "whats-new-in-#{series}"
+    navigation = YAML.load_file(File.join(root, "docs/_data/navigation.yml"))
+
+    expect(navigation).to include(a_hash_including("title" => "What's New", "url" => "/#{slug}/"))
+    expect(package.files).to include("docs/_getting_started/#{slug}.md")
   end
 
   it "resolves local Markdown links inside the distributed package" do

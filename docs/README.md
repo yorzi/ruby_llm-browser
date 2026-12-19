@@ -5,7 +5,7 @@ stable release. The [next-version site](https://rubyllm-browser.wangyaodi.com/ne
 follows `main`. The Markdown files below are the source for those guides and ship in
 the gem.
 
-- [What's New in 1.0](_getting_started/whats-new-in-1-0.md): the 1.0.0.rc.1 offline API freeze candidate.
+- [What's New in 0.5](_getting_started/whats-new-in-0-5.md) covers host matching, duplicate jobs, and session cleanup.
 - [Upgrading](_reference/upgrading.md): behavior changes since 0.4.4.
 - [Local Stagehand feasibility](_advanced/local-stagehand-deployment.md): pinned SDK contracts and browser network canaries.
 - [Getting started](_getting_started/getting-started.md): installation and an offline example.

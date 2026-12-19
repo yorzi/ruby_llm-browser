@@ -79,11 +79,9 @@ operation = RubyLLM::Browser::Rails::OperationJob.enqueue(
 For extraction, pass `kind: :extract` and a host-pinned JSON `schema:`. Optional
 `instruction:` and `max_bytes:` have the same meaning as on the tools.
 
-One actor/run/key identifies one exact payload and budget. A changed payload using the
-same key is rejected. Repeated enqueue calls may add duplicate queue deliveries, but
-they attach to the same durable operation. Starting is atomically claimed once. A job
-that sees a started, unknown, pending-cleanup, or terminal operation cannot start it
-again. No automatic browser retry is configured.
+One actor/run/key identifies one exact payload and budget. The store rejects a changed payload that uses the same key. Repeated enqueue calls may add duplicate queue deliveries, but they attach to the same durable operation.
+
+Only one worker can claim the start. If two deliveries read the reserved row, the one that loses the claim returns `:attached` without changing the first worker's fence. A job that sees a started, unknown, pending-cleanup, or terminal operation cannot start it again. No automatic browser retry is configured.
 
 Reservation and queue insertion are separate transactions. If enqueueing fails, retain
 the returned operation identity when available and use the same idempotency key after

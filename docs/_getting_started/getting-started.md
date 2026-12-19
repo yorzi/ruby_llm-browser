@@ -25,14 +25,7 @@ Install the default branch to use the APIs documented here:
 bundle add ruby_llm-browser --git https://github.com/yorzi/ruby_llm-browser --branch main
 ```
 
-{% if site.version contains "rc" %}To try release candidate `{{ site.version }}`, pin it exactly:
-
-```ruby
-gem "ruby_llm-browser", "{{ site.version }}"
-```
-
-{% endif %}The latest stable release is `{{ site.stable_version }}`; select its documentation
-from the version menu before installing that release.
+The latest stable release is `{{ site.stable_version }}`. Select its documentation from the version menu before installing that release.
 {% else %}The stable release is `{{ site.version }}`. Add it to your Gemfile:
 
 ```ruby

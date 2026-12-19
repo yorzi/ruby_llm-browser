@@ -81,8 +81,8 @@ verification = lambda do
   end
   audit_activated.call("activated-versions.json", "CLEAN_RUNTIME_ADVISORIES_PASS") if ARGV.include?("--audit")
   if ARGV.include?("--rails")
-    run.call("install-rails", "-S", "gem", "install", "activerecord:8.1.4", "activejob:8.1.4",
-             "railties:8.1.4", "sqlite3:2.10.0", "erb:6.0.7", "--no-document")
+    run.call("install-rails", "-S", "gem", "install", "activerecord:8.1.4.1", "activejob:8.1.4.1",
+             "railties:8.1.4.1", "sqlite3:2.10.2", "erb:6.0.7", "--no-document")
     puts run.call("rails", "-e", <<~'RUBY')
       require "ruby_llm/browser/rails"
       require "rails/generators"
