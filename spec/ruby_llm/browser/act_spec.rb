@@ -163,7 +163,7 @@ RSpec.describe RubyLLM::Browser::Act do
         "url" => url, "approval_id" => approval.id, "method" => "click", "selector" => "a#docs"
       })
       chat.add_message(role: :assistant, content: nil, tool_calls: { call.id => call })
-      expect(chat.awaiting_approval?).to be(false)
+      expect(tool.approval_resolver.call(call)).to be(true)
       expect(approval_store.fetch(approval.id)).not_to be_consumed
       chat.run_tools
       expect(backend.call_count(:act)).to eq(1)

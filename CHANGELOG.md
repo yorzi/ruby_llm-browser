@@ -38,6 +38,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   page that was read, and it redacts secret-named values after `;` separators.
 - The `Act` approval resolver accepts symbol-keyed tool call arguments. A host-built
   `RubyLLM::ToolCall` with `approval_id:` was previously denied.
+- Match hosts case-insensitively in `UrlGuard#host_allowed?` and require nonempty
+  subdomain labels for wildcard entries.
+- Test against RubyLLM 2.2.3 in CI. The Act integration
+  spec no longer calls `Chat#awaiting_approval?`, which RubyLLM 2.2 removed.
 
 ## [0.4.4] - 2026-10-21
 
